@@ -35,28 +35,21 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            // Variable de estado que decide qué pantalla mostrar
+            // 1. Creamos una variable de estado que "recuerda" si debe mostrar el Splash
+            // Al iniciar, siempre es 'true'
             var showSplash by remember { mutableStateOf(true) }
 
+            // 2. Lógica de decisión
             if (showSplash) {
-                // Mostramos el Splash y le pasamos una función que cambia el estado a false cuando termina
-                SplashScreen(onTimeout = { showSplash = false })
+                // Mostramos el Splash y le pasamos la instrucción de qué hacer al terminar
+                SplashScreen(onTimeout = {
+                    showSplash = false // Al pasar los 3 segundos, cambiamos el estado
+                })
             } else {
-                // Aquí irá tu pantalla principal de la lista de compras en el futuro
+                // Una vez que showSplash es false, Compose quita el Splash y pone la Home
                 MainScreen()
             }
         }
-    }
-}
-
-// Pantalla temporal para demostrar que el cambio funciona
-@Composable
-fun MainScreen() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text = "¡Bienvenido a tu Lista de Compras!")
     }
 }
 
@@ -121,3 +114,4 @@ fun SplashScreen(onTimeout: () -> Unit) {
         )
     }
 }
+
