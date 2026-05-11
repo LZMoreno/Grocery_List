@@ -15,7 +15,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.grocery_list.Product
 
 @Composable
 fun AddListScreen(onBack: () -> Unit) {
@@ -26,13 +25,14 @@ fun AddListScreen(onBack: () -> Unit) {
     var listName by remember { mutableStateOf("") }
     val products = remember {
         mutableStateListOf(
-            Product("Galón de Leche", 1, 45.0),
-            Product("Chococrispies", 2, 85.0),
-            Product("Sopa de coditos Morena", 1, 7.0)
+            // ¡AQUÍ ESTÁ LA CORRECCIÓN! Ahora especificamos name, quantity y unitPrice
+            Product(name = "Galón de Leche", quantity = 1, unitPrice = 45.0),
+            Product(name = "Chococrispies", quantity = 2, unitPrice = 85.0),
+            Product(name = "Sopa de coditos Morena", quantity = 1, unitPrice = 7.0)
         )
     }
 
-    // NUEVOS ESTADOS: Para la ventana emergente de agregar producto
+    // NUEVOS ESTADOS: Para la ventana emergente de agregar producto (Temporal)
     var showDialog by remember { mutableStateOf(false) }
     var newProductName by remember { mutableStateOf("") }
     var newProductQty by remember { mutableStateOf("1") }
@@ -68,8 +68,8 @@ fun AddListScreen(onBack: () -> Unit) {
                             focusedTextColor = Color.White,
                             unfocusedTextColor = Color.White,
                             cursorColor = Color.White,
-                            focusedIndicatorColor = Color.Transparent, // Quita la línea de abajo al escribir
-                            unfocusedIndicatorColor = Color.Transparent // Quita la línea de abajo al no escribir
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent
                         )
                     )
                     Icon(Icons.Default.Edit, contentDescription = null, tint = Color.White)
@@ -95,7 +95,8 @@ fun AddListScreen(onBack: () -> Unit) {
                 // TOTAL
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Total:", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    val total = products.sumOf { it.price }
+                    // ¡CORRECCIÓN! Sumamos el totalPrice
+                    val total = products.sumOf { it.totalPrice }
                     Text("$${total.toInt()}", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 }
             }
@@ -103,7 +104,7 @@ fun AddListScreen(onBack: () -> Unit) {
 
         // BOTONES INFERIORES
         Button(
-            onClick = { showDialog = true }, // <-- AQUÍ CAMBIAMOS LA LÓGICA PARA ABRIR LA VENTANA
+            onClick = { showDialog = true },
             modifier = Modifier.fillMaxWidth().height(50.dp).padding(bottom = 8.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = primaryBrown),
             shape = RoundedCornerShape(25.dp)
@@ -121,7 +122,7 @@ fun AddListScreen(onBack: () -> Unit) {
         }
     }
 
-    // VENTANA EMERGENTE PARA AGREGAR PRODUCTO
+    // VENTANA EMERGENTE PARA AGREGAR PRODUCTO (Temporal mientras conectamos la nueva)
     if (showDialog) {
         AlertDialog(
             onDismissRequest = { showDialog = false },
@@ -157,16 +158,13 @@ fun AddListScreen(onBack: () -> Unit) {
             confirmButton = {
                 TextButton(
                     onClick = {
-                        // Validamos que el nombre no esté vacío
                         if (newProductName.isNotBlank()) {
-                            // Convertimos el texto a números (si falla, pone 0 o 1)
                             val price = newProductPrice.toDoubleOrNull() ?: 0.0
                             val qty = newProductQty.toIntOrNull() ?: 1
 
-                            // Agregamos el producto a tu lista reactiva
-                            products.add(Product(newProductName, qty, price))
+                            // ¡CORRECCIÓN! Usamos name=, quantity=, unitPrice=
+                            products.add(Product(name = newProductName, quantity = qty, unitPrice = price))
 
-                            // Limpiamos los campos y cerramos la ventana
                             newProductName = ""
                             newProductPrice = ""
                             newProductQty = "1"
@@ -200,6 +198,7 @@ fun ProductRow(product: Product) {
         Text("${product.quantity}", color = Color.White, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.width(8.dp))
         Text(product.name, color = Color.White, modifier = Modifier.weight(1f))
-        Text("$${product.price.toInt()}", color = Color.White)
+        // ¡CORRECCIÓN! Mostramos el totalPrice en lugar del unitPrice
+        Text("$${product.totalPrice.toInt()}", color = Color.White)
     }
 }
