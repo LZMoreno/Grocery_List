@@ -24,30 +24,42 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             var currentScreen by remember { mutableStateOf("splash") }
-
-            // LA CAJA FUERTE: Aquí se guardarán TODAS tus listas creadas
             val allShoppingLists = remember { mutableStateListOf<ShoppingList>() }
 
+            // Estado para saber qué lista estamos viendo en detalle
+            var selectedList by remember { mutableStateOf<ShoppingList?>(null) }
+
             when (currentScreen) {
-                "splash" -> {
-                    SplashScreen(onTimeout = { currentScreen = "home" })
-                }
-                "home" -> {
-                    // Le pasamos la caja fuerte al Home para que muestre lo que hay dentro
-                    MainScreen(
-                        shoppingLists = allShoppingLists,
-                        onAddList = { currentScreen = "add_list" }
-                    )
-                }
-                "add_list" -> {
-                    AddListScreen(
-                        onBack = { currentScreen = "home" },
-                        onListCreated = { nuevaListaGuardada ->
-                            // Cuando creas una lista, la metemos a la caja fuerte y volvemos al Home
-                            allShoppingLists.add(nuevaListaGuardada)
-                            currentScreen = "home"
-                        }
-                    )
+                "splash" -> SplashScreen(onTimeout = { currentScreen = "home" })
+
+                "home" -> MainScreen(
+                    shoppingLists = allShoppingLists,
+                    onAddList = { currentScreen = "add_list" },
+                    onListClick = { listaTocada ->
+                        selectedList = listaTocada // Guardamos cuál tocó
+                        currentScreen = "detail"   // Vamos a la pantalla de detalle
+                    }
+                )
+
+                "add_list" -> AddListScreen(
+                    onBack = { currentScreen = "home" },
+                    onListCreated = { nuevaLista ->
+                        allShoppingLists.add(nuevaLista)
+                        currentScreen = "home"
+                    }
+                )
+
+                "detail" -> {
+                    selectedList?.let { lista ->
+                        ListDetailScreen(
+                            shoppingList = lista,
+                            onBack = { currentScreen = "home" },
+                            onDeleteList = {
+                                allShoppingLists.remove(lista) // La borramos de la caja fuerte
+                                currentScreen = "home"
+                            }
+                        )
+                    }
                 }
             }
         }

@@ -26,8 +26,9 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
-    shoppingLists: List<ShoppingList>, // Recibe la lista desde MainActivity
-    onAddList: () -> Unit
+    shoppingLists: List<ShoppingList>,
+    onAddList: () -> Unit,
+    onListClick: (ShoppingList) -> Unit
 ) {
     val primaryBrown = Color(0xFF4A3A3A)
     val lightCream = Color(0xFFFDF5E6)
@@ -101,7 +102,7 @@ fun MainScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 8.dp)
-                                .clickable { /* Próximo paso: Abrir para editar/ver */ },
+                                .clickable { onListClick(lista)},
                             colors = CardDefaults.cardColors(containerColor = primaryBrown),
                             shape = RoundedCornerShape(12.dp)
                         ) {
