@@ -23,25 +23,31 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            // Estado para manejar la navegación
             var currentScreen by remember { mutableStateOf("splash") }
+
+            // LA CAJA FUERTE: Aquí se guardarán TODAS tus listas creadas
+            val allShoppingLists = remember { mutableStateListOf<ShoppingList>() }
 
             when (currentScreen) {
                 "splash" -> {
-                    SplashScreen(onTimeout = {
-                        currentScreen = "home"
-                    })
+                    SplashScreen(onTimeout = { currentScreen = "home" })
                 }
                 "home" -> {
-                    MainScreen(onAddList = {
-                        println("¡Boton presionado! Intentando cambiar a add_list...") // <-- Agrega esta línea
-                        currentScreen = "add_list"
-                    })
+                    // Le pasamos la caja fuerte al Home para que muestre lo que hay dentro
+                    MainScreen(
+                        shoppingLists = allShoppingLists,
+                        onAddList = { currentScreen = "add_list" }
+                    )
                 }
                 "add_list" -> {
-                    AddListScreen(onBack = {
-                        currentScreen = "home"
-                    })
+                    AddListScreen(
+                        onBack = { currentScreen = "home" },
+                        onListCreated = { nuevaListaGuardada ->
+                            // Cuando creas una lista, la metemos a la caja fuerte y volvemos al Home
+                            allShoppingLists.add(nuevaListaGuardada)
+                            currentScreen = "home"
+                        }
+                    )
                 }
             }
         }
